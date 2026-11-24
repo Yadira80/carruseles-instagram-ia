@@ -24,6 +24,21 @@ Tú escribes el guion y las escenas en un `carrusel.json`; el script `kie_carrus
 
 `SKILL_DIR` = `~/.claude/skills/carrusel-ig`. El script solo usa la librería estándar de Python (PyMuPDF, ya instalado, para la vista previa y el PDF). La clave de Kie.ai está en `~/.env-kie`; nunca pidas que la peguen en el chat.
 
+## 0. Reparto de trabajo con el agente de animación (desde el 24-nov-2026)
+
+Yadira trabaja con **dos agentes**:
+
+- **Este skill (carrusel-ig): solo crea las imágenes con su contenido.** Guion, textos, escenas, generación con Nano Banana Pro, revisión slide a slide y el texto del post (`caption.md`). Termina entregando las slides revisadas y el caption, nada más.
+- **El agente de animación:** a partir de esas imágenes crea la animación y **publica** cuando Yadira se lo ordena.
+
+Por tanto, salvo que Yadira lo pida expresamente en esa conversación, **este skill no anima ni publica**. Para entregar al otro agente:
+
+1. Cada carrusel queda en su carpeta `…/Carrusel Skill/<colección>/AAAA-MM-DD-slug/` con `slides/slide-01.png…` (originales 2K), `_publicar/slide-01.jpg…` (JPEG 1440 px, listos para redes), `caption.md` (texto del post con hashtags), `carrusel.json` (guion y escenas) y `vista-previa.png`.
+2. Si Yadira lo pide, copia las imágenes y el caption a **«PUBLICAR HOY»** (`~/OneDrive/Imágenes/PUBLICAR HOY` y `~/OneDrive/Desktop/PUBLICAR HOY`), una subcarpeta numerada por carrusel con sus `slide-0N.jpg` y `TEXTO DEL POST.txt`.
+3. Lo ya publicado se archiva en **`~/OneDrive/Imágenes/YADI INSTAGRAM/AAAA-MM-DD - título/`** (`upload_post.archivar`). Si el otro agente publica algo, debe guardarlo ahí también.
+
+Las secciones de publicación de este documento (Upload-Post, página de resultados, programar) se mantienen como referencia por si Yadira vuelve a pedirlo, pero no son tarea de este skill por defecto.
+
 ## 1. Entender el encargo
 
 Por defecto: **7 slides** (portada + 5 de contenido + CTA), formato **4:5** (el vertical que mejor ocupa el feed), **2K**, estilo `rosa-palo-animado`, con avatar. Si Yadira pide otro número, respétalo (mínimo 3, máximo 10, que es el límite de Instagram).
