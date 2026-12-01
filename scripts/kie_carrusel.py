@@ -465,6 +465,10 @@ def generate_one(it, ctx):
     st = estado.slide(n)
     slides_dir = ctx["folder"] / "slides"
 
+    # Con --solo, las slides no pedidas nunca se regeneran (aunque haya cambiado el estilo y con él su prompt)
+    if ctx.get("solo") and n not in ctx["solo"] and st.get("archivo") and Path(st["archivo"]).exists():
+        log(f"[{label}] no está en --solo, la dejo como está")
+        return {"n": n, "ok": True, "archivo": st["archivo"], "saltada": True}
     if st.get("hash") == h and st.get("estado") == "ok" and st.get("archivo") and Path(st["archivo"]).exists():
         log(f"[{label}] ya generada, la salto")
         return {"n": n, "ok": True, "archivo": st["archivo"], "saltada": True}
@@ -575,7 +579,8 @@ def cmd_generar(args):
         return Path(f)
 
     ctx = {"key": key, "estado": estado, "model": model, "folder": folder, "timeout": args.timeout,
-           "retries": args.reintentos, "create_lock": threading.Lock(), "portada_file": portada_file}
+           "retries": args.reintentos, "create_lock": threading.Lock(), "portada_file": portada_file,
+           "solo": {int(x) for x in args.solo.split(",") if x.strip()} if args.solo else None}
 
     log(f"Modelo {model} · {len(items)} slides · {items[0]['aspect_ratio']} · {items[0]['resolution']}")
     log("Paso 1/2: portada (marca el estilo del resto)…")
