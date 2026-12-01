@@ -361,7 +361,8 @@ def text_lines(slide, n, total, cuenta, style):
         lines.append(f'- {labels["deslizar"]}: "{style["texto_portada_fijo"]}"')
     if cuenta:
         lines.append(f'- {labels["cuenta"]}: "{cuenta}"')
-    lines.append(f'- {labels["contador"]}: "{n}/{total}"')
+    if style.get("contador", True):
+        lines.append(f'- {labels["contador"]}: "{n}/{total}"')
     return lines
 
 

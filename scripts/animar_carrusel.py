@@ -16,14 +16,21 @@ FPS, XF = 30, 0.5
 W, H = 1080, 1920
 FW, FH = 1080, 1340  # slide 4:5 a lo ancho del Reel
 
-tmp = Path.home() / "editor-video" / ("anim-" + carpeta.name)
+# Si las slides ya son verticales 9:16, ocupan toda la pantalla (sin fondo desenfocado)
+wh = subprocess.run(["ffprobe", "-v", "error", "-select_streams", "v:0", "-show_entries", "stream=width,height",
+                     "-of", "csv=p=0", str(slides[0])], capture_output=True, text=True).stdout.strip().split(",")
+VERTICAL = int(wh[1]) / int(wh[0]) > 1.7
+if VERTICAL:
+    FW, FH = W, H
+tmp = Path.home() / "editor-video" / ("anim-" + carpeta.parent.name + "-" + carpeta.name)
 tmp.mkdir(parents=True, exist_ok=True)
 clips = []
 for i, (img, d) in enumerate(zip(slides, dur), 1):
     frames = int(d * FPS)
     out = tmp / f"c{i}.mp4"
     zin = i % 2 == 1  # alterna acercar / alejar para dar ritmo
-    z = (f"'min(1+0.06*on/{frames},1.06)'" if zin else f"'max(1.06-0.06*on/{frames},1)'")
+    zm = 0.035 if VERTICAL else 0.06  # en 9:16 el zoom es más suave para no sacar texto de la zona segura
+    z = (f"'min(1+{zm}*on/{frames},{1+zm})'" if zin else f"'max({1+zm}-{zm}*on/{frames},1)'")
     fc = (
         f"[0:v]scale={W}:{H}:force_original_aspect_ratio=increase,crop={W}:{H},"
         f"gblur=sigma=45,eq=brightness=0.05:saturation=0.9[bg];"
